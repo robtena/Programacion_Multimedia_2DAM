@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -48,17 +47,22 @@
                 android:inputType="text"
                 android:minHeight="48dp" />
 
-            <!-- EditText para la Prioridad -->
-            <EditText
-                android:id="@+id/etPrioridad"
+            <!-- Spinner desplegable para la Prioridad (Control de entrada avanzado) -->
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/hint_prioridad"
-                android:inputType="text"
+                android:text="@string/lbl_prioridad"
+                android:textSize="14sp" />
+
+            <Spinner
+                android:id="@+id/spPrioridad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:minHeight="48dp" />
 
-            <!-- Botón para solicitar Permiso y hacer foto (Requisito c de permisos) -->
+            <!-- Botón para solicitar Permiso y hacer foto -->
             <Button
                 android:id="@+id/btnTomarFoto"
                 android:layout_width="match_parent"

@@ -4,8 +4,10 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -25,12 +27,10 @@ import androidx.core.view.WindowInsetsCompat;
  */
 public class CrearIncidenciaActivity extends AppCompatActivity {
 
-    /* Código identificador para reconocer la petición del permiso de cámara, lo necesitamos para
-    poder hacer uso del metodo onRequestPermissionResult y tb es buena práctica por si en el futuro
-    añadieramos muchos más y necesitáramos tenerlos identificados para trabajar con ellos */
     private static final int CODIGO_PERMISO_CAMARA = 100;
 
-    private EditText etTitulo, etArea, etPrioridad;
+    private EditText etTitulo, etArea;
+    private Spinner spPrioridad;
     private Button btnTomarFoto, btnGuardar, btnVolver;
     private BaseDatosHelper dbHelper;
 
@@ -52,10 +52,19 @@ public class CrearIncidenciaActivity extends AppCompatActivity {
         // Vinculamos las vistas
         etTitulo = findViewById(R.id.etTitulo);
         etArea = findViewById(R.id.etArea);
-        etPrioridad = findViewById(R.id.etPrioridad);
+        spPrioridad = findViewById(R.id.spPrioridad);
         btnTomarFoto = findViewById(R.id.btnTomarFoto);
         btnGuardar = findViewById(R.id.btnGuardar);
         btnVolver = findViewById(R.id.btnVolver);
+
+        // Cargamos las opciones del Spinner desplegable de Prioridad desde strings.xml
+        ArrayAdapter<CharSequence> adapterPrioridad = ArrayAdapter.createFromResource(
+                this,
+                R.array.opciones_prioridad,
+                android.R.layout.simple_spinner_item
+        );
+        adapterPrioridad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spPrioridad.setAdapter(adapterPrioridad);
 
         // Botón Volver: Cierra esta activity y regresa inmediatamente a la anterior
         btnVolver.setOnClickListener(v -> finish());
@@ -64,10 +73,10 @@ public class CrearIncidenciaActivity extends AppCompatActivity {
         btnGuardar.setOnClickListener(v -> {
             String titulo = etTitulo.getText().toString().trim();
             String area = etArea.getText().toString().trim();
-            String prioridad = etPrioridad.getText().toString().trim();
+            String prioridad = spPrioridad.getSelectedItem().toString(); // Extraemos la opción elegida en el Spinner
 
-            // Validación que evita rellenar una incidencia con valores null y muestra mensaje tipo Toast
-            if (titulo.isEmpty() || area.isEmpty() || prioridad.isEmpty()) {
+            // Validación que evita rellenar una incidencia con valores vacíos
+            if (titulo.isEmpty() || area.isEmpty()) {
                 Toast.makeText(this, "Por favor, completa todos los campos", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -107,8 +116,7 @@ public class CrearIncidenciaActivity extends AppCompatActivity {
         }
     }
 
-
-     /* Metodo que alcanza la respuesta del usuario cuando acepta o rechaza el permiso y hace saber
+    /* Metodo que alcanza la respuesta del usuario cuando acepta o rechaza el permiso y hace saber
      al usuario la elección que ha hecho y su consecuencia */
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {

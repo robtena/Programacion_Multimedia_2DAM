@@ -19,7 +19,7 @@ public class BaseDatosHelper extends SQLiteOpenHelper {
     // Al subirla a 2, forzamos a Android a ejecutar onUpgrade() para recrear las tablas con _id..
     /* Y de paso evitamos que la app crashee al detectar una version anterior de BBDD (debido a ejecutar
     la app una infinidad de veces para ver si compila y funciona correctamante...tela) */
-    private static final String NOMBRE_BD = "PapuaIncidencias.db";
+    private static final String NOMBRE_BD = "Incidencias.db";
     private static final int VERSION_BD = 2;
 
     /*
@@ -34,7 +34,7 @@ public class BaseDatosHelper extends SQLiteOpenHelper {
     /*
      * METODO onCreate
      * Se ejecuta AUTOMÁTICAMENTE una sola vez, cuando el teléfono detecta
-     * que el archivo 'PapuaIncidencias.db' todavía no existe.
+     * que el archivo 'Incidencias.db' todavía no existe.
      */
     @Override
     public void onCreate(SQLiteDatabase db) {

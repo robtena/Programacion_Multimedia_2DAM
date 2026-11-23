@@ -22,15 +22,13 @@
             android:padding="24dp">
 
             <!-- Logotipo de la App -->
-
-            <!-- Título de la Aplicación -->
-
             <ImageView
                 android:id="@+id/imageView3"
                 android:layout_width="259dp"
                 android:layout_height="249dp"
                 app:srcCompat="@drawable/logo_rpt" />
 
+            <!-- Título de la Aplicación -->
             <TextView
                 android:id="@+id/tvTitulo"
                 android:layout_width="wrap_content"

@@ -10,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -58,11 +59,46 @@ public class DashboardActivity extends AppCompatActivity {
             tvWelcome.setText("Panel de Empleado");
         }
 
-        // 5. Botón Nueva Incidencia: Abre la pantalla de creación (CRUD: CREATE)
+        // 5. Botón "Nueva Incidencia" Abre la pantalla de creación (CRUD: CREATE)
         btnNuevaIncidencia.setOnClickListener(v -> {
             Intent intent = new Intent(DashboardActivity.this, CrearIncidenciaActivity.class);
             startActivity(intent);
         });
+
+        // 6. Oyente de pulsación del ListView del "Panel De Incidencias"
+        lvIncidencias.setOnItemClickListener((parent, view, position, id) -> {
+            // Comprobamos si el usuario activo tiene rol de "ADMIN"
+            if ("ADMIN".equals(rol)) {
+                // Creamos una ventana flotante de diálogo (AlertDialog) para el Admin
+                new AlertDialog.Builder(DashboardActivity.this)
+                        .setTitle("Opciones de Incidencia") // Título del diálogo flotante
+                        .setMessage("¿Qué deseas hacer con esta incidencia?") // Mensaje explicativo del diálogo
+                        .setPositiveButton("Eliminar", (dialog, which) -> {
+                            /* Borramos la incidencia de la BD usando su id (CRUD: ELIMINATE) */
+                            boolean borrado = dbHelper.eliminarIncidencia((int) id);
+
+                            // Si se borró bien, mostramos Toast y recargamos la lista
+                            if (borrado) {
+                                Toast.makeText(DashboardActivity.this, "Incidencia eliminada con éxito", Toast.LENGTH_SHORT).show();
+                                cargarIncidencias(); // Refresca el ListView en pantalla
+                            }
+                        })
+                        // El siguiente casting es necesario para convertir id(long) a int y poder usar el meotodo "modificarEstadoIncidencia"
+                        .setNeutralButton("Modificar", (dialog, which) -> modificarEstadoIncidencia((int) id))
+                        .setNegativeButton("Cancelar", null) // Cierra el diálogo emergente sin hacer cambios
+                        .show(); // Muestra físicamente el diálogo emergente en la pantalla del usuario
+            } else {
+                /* Si el usuario tiene rol de "EMPLEADO"....
+                Creamos una ventana flotante de diálogo (AlertDialog) para el Empleado */
+                new AlertDialog.Builder(DashboardActivity.this)
+                        .setTitle("Opciones de Incidencia") // Título del diálogo flotante
+                        .setMessage("¿Qué deseas hacer con esta incidencia?") // Mensaje explicativo del diálogo
+                        .setPositiveButton("Modificar", (dialog, which) -> modificarEstadoIncidencia((int) id))
+                        .setNegativeButton("Cancelar", null) // Cierra el diálogo emergente sin hacer cambios
+                        .show(); // Muestra físicamente el diálogo emergente en la pantalla del usuario
+            }
+        });
+
     }
 
     @Override
@@ -73,29 +109,55 @@ public class DashboardActivity extends AppCompatActivity {
         cargarIncidencias();
     }
 
-    private void cargarIncidencias() {
-        // =====================================================================
-        // CRUD: [READ / CONSULTAR] -> IMPLEMENTADO (Carga de incidencias en ListView)
-        // CRUD: [CREATE / CREAR]   -> IMPLEMENTADO (Mediante CrearIncidenciaActivity)
-        // =====================================================================
-        
-        // Obtenemos el Cursor con todas las incidencias de SQLite
+    //MÉTODOS AUXILIARES
+    private void cargarIncidencias() { // CRUD: READ
+        /* Llamamos al Helper para hacer el SELECT a la tabla "incidencias", es decir..
+        ...Obtenemos el Cursor con todas las incidencias de SQLite */
         Cursor cursor = dbHelper.obtenerTodasIncidencias();
 
-        // Configuramos el adaptador para pintar los títulos en la lista
-        String[] desdeColumnas = {"titulo"};
-        int[] hastaVistas = {android.R.id.text1};
+        /* Configuramos el adaptador para pintar los títulos + estado..
+         * 'desdeColumnas' (Origen): Especifica de dónde salen los datos en la BD (columnas "titulo" y "estado").
+         * 'hastaVistas' (Destino): Especifica a dónde enviamos los datos en la celda ("text1" para el texto
+         * principal arriba y "text2" para el texto secundario abajo). */
+        String[] desdeColumnas = {"titulo", "estado"};
+        int[] hastaVistas = {android.R.id.text1, android.R.id.text2};
 
+        /* Le pasamos el 'cursor' al constructor del SimpleCursorAdapter...
+        Cuando le entregas el cursor al SimpleCursorAdapter en esa línea, el adaptador internamente busca
+        la columna obligatoria _id de cada registro y la vincula con la posición de cada fila de la lista. */
         SimpleCursorAdapter adapter = new SimpleCursorAdapter(
                 this,
-                android.R.layout.simple_list_item_1,
+                android.R.layout.simple_list_item_2, // Usamos la plantilla de 2 líneas para mostrar título (text1) y estado (text2)
                 cursor,
                 desdeColumnas,
                 hastaVistas,
                 0
         );
-
         // Asignamos el adaptador al ListView
         lvIncidencias.setAdapter(adapter);
     }
+
+    // Spinner de elección de estado de Incidencia
+    private void modificarEstadoIncidencia(int idIncidencia) {
+        String[] estados = {"Pendiente", "En proceso", "Resuelta"};
+
+        new AlertDialog.Builder(DashboardActivity.this)
+                .setTitle("Cambiar Estado de Incidencia")
+                //recibe el array "estados" (un obj dialog, y la posición del estado pulsado por el usuario)
+                //.setItems incluye el setOnClickListener integrado por dentro.
+                .setItems(estados, (dialog, posicion) -> {
+                    String nuevoEstado = estados[posicion];
+
+                    // Actualizamos el estado en SQLite (CRUD: UPDATE)
+                    boolean actualizado = dbHelper.actualizarIncidencia(idIncidencia, "Incidencia", "Área", "Media", nuevoEstado);
+
+                    if (actualizado) {
+                        Toast.makeText(DashboardActivity.this, "Estado cambiado a: " + nuevoEstado, Toast.LENGTH_SHORT).show();
+                        cargarIncidencias(); // Recargamos el ListView
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
 }

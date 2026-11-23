@@ -47,13 +47,15 @@ En este proyecto utilizamos una base de datos embebida (SQLite) gestionada media
 ---
 
 ## 3. Estado Actual y Próximo Paso en el Desarrollo
-- **Decisión de Alcance (¡Muy Importante!):** Para cumplir con los plazos de entrega de la próxima semana, **no implementaremos un CRUD de usuarios**. Los usuarios (Admin y Empleado) se quedan fijos por código (*seeding* en el login). El **único CRUD completo** de la aplicación será sobre las **Incidencias** (Crear, Consultar, Modificar, Eliminar).
+- **Decisión de Alcance (¡Muy Importante!):** Para cumplir con los plazos de entrega de la próxima semana, **no implementaremos un CRUD de usuarios**. Los usuarios (Admin y Empleado) se quedan fijos por código (*seeding* en el login: `admin`/`1234` y `user`/`1234`). El **único CRUD completo** de la aplicación será sobre las **Incidencias** (Crear, Consultar, Modificar, Eliminar).
 - **Hitos Completados:**
-  1. Maquetación del Login (`activity_main.xml` con ScrollView y diseño corporativo claro).
-  2. Lógica del Login (`MainActivity.java` validando contra SQLite y pasando rol por `Intent`).
-  3. Estructura de la Base de Datos y Modelo (`BaseDatosHelper.java` con métodos CRUD y `Incidencia.java` POJO).
-  4. Panel Principal (`DashboardActivity.java` y `activity_dashboard.xml` recibiendo rol y listando incidencias en el `ListView` mediante `SimpleCursorAdapter` — Operación **Read / Consultar** completada).
-- **Próximo Hito:** Programar el botón "Crear Nueva Incidencia" para implementar la operación **Create / Crear** del CRUD.
+  1. Maquetación y lógica del Login (`activity_main.xml` y `MainActivity.java` validando contra SQLite y pasando `EXTRA_ROL` por `Intent`).
+  2. Estructura del Modelo (`BaseDatosHelper.java` con claves primarias nativas `_id` y la clase POJO `Incidencia.java`).
+  3. Panel Principal (`DashboardActivity.java` y `activity_dashboard.xml` adaptando el saludo según el rol y mostrando incidencias mediante `SimpleCursorAdapter` — Operación **Read / Consultar** completada).
+  4. Formulario de Creación y Permisos (`CrearIncidenciaActivity.java` y `activity_crear_incidencia.xml` guardando en SQLite — Operación **Create / Crear** completada).
+  5. Gestión de Permisos en Ejecución (Cámara declarada en `AndroidManifest.xml` con `<queries>`, solicitada en ejecución y gestionada la aceptación/denegación — Requisito **c** completado).
+  6. Navegación fluida y botón Volver (`finish()`).
+- **Próximo Hito:** Implementar **Update (Modificar)** y **Delete (Eliminar)** al pulsar sobre un elemento del `ListView` para completar el CRUD de incidencias al 100%.
 
 ---
 
@@ -70,6 +72,11 @@ En este proyecto utilizamos una base de datos embebida (SQLite) gestionada media
 - **Clase POJO (Modelo `Incidencia`):** Objeto simple de Java que actúa como una "caja" o molde estructural para empaquetar los datos de una fila de la base de datos y transportarlos cómodamente entre el Modelo, el Controlador y la Vista.
 - **Helper Local vs. API en la Nube:** El `BaseDatosHelper` actúa como la capa de acceso a datos local para una base de datos embebida (SQLite). Si la base de datos estuviera en un servidor remoto, se requeriría una API con consultas HTTP.
 - **Arquitectura MVC (Modelo-Vista-Controlador):** Patrón de diseño que divide la app en tres partes: el *Modelo* (la base de datos con el Helper y las clases POJO), la *Vista* (los archivos XML con la interfaz visual que ve el usuario) y el *Controlador* (el código Java de las Activities que conecta la interfaz con los datos y gestiona los eventos).
+- **Pila de Actividades (Back Stack):** Estructura de datos tipo LIFO (Last In, First Out) gestionada automáticamente por el sistema operativo Android. Cada vez que se abre una nueva pantalla mediante `startActivity(intent)`, se coloca en la cima de la pila. Al realizar el gesto de volver atrás o ejecutar `finish()`, Android destruye la actividad superior y vuelve a mostrar la pantalla que estaba inmediatamente debajo en la pila.
+- **Botones de AlertDialog (Positive, Negative, Neutral):** Tipos de botones estandarizados para cuadros de diálogo emergentes en Android:
+  - `setPositiveButton`: Asigna la acción principal de confirmación o ejecución (ej. *"Eliminar"*).
+  - `setNegativeButton`: Asigna la acción de cancelación o descarte sin aplicar cambios (ej. *"Cancelar"*).
+  - `setNeutralButton`: Asigna una acción secundaria u opción alternativa disponible (ej. *"Modificar"*).
 
 ---
 
