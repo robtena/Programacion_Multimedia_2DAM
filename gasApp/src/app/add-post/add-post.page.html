@@ -1,0 +1,38 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Agregar</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Campo título -->
+  <ion-item>
+    <ion-label position="floating">Título</ion-label>
+    <ion-input 
+      type="text" 
+      required 
+      [(ngModel)]="post.title">
+    </ion-input>
+  </ion-item>
+
+  <!-- Campo detalles -->
+  <ion-item>
+    <ion-label position="floating">Detalles</ion-label>
+    <ion-input 
+      type="text" 
+      required 
+      [(ngModel)]="post.details">
+    </ion-input>
+  </ion-item>
+
+  <!-- Botón crear -->
+  <ion-button 
+    class="ion-padding" 
+    color="primary" 
+    expand="full" 
+    (click)="createPost()">
+    Crear Post
+  </ion-button>
+
+</ion-content>

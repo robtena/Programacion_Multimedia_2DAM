@@ -67,6 +67,11 @@ public class DashboardActivity extends AppCompatActivity {
 
         // 6. Oyente de pulsación del ListView del "Panel De Incidencias"
         lvIncidencias.setOnItemClickListener((parent, view, position, id) -> {
+            // Leemos los valores reales de la fila pulsada para no sobrescribirlos al cambiar el estado
+            Cursor cursorFila = (Cursor) parent.getItemAtPosition(position);
+            String tituloActual = cursorFila.getString(cursorFila.getColumnIndexOrThrow("titulo"));
+            String areaActual = cursorFila.getString(cursorFila.getColumnIndexOrThrow("area"));
+            String prioridadActual = cursorFila.getString(cursorFila.getColumnIndexOrThrow("prioridad"));
             // Comprobamos si el usuario activo tiene rol de "ADMIN"
             if ("ADMIN".equals(rol)) {
                 // Creamos una ventana flotante de diálogo (AlertDialog) para el Admin
@@ -84,7 +89,7 @@ public class DashboardActivity extends AppCompatActivity {
                             }
                         })
                         // El siguiente casting es necesario para convertir id(long) a int y poder usar el meotodo "modificarEstadoIncidencia"
-                        .setNeutralButton("Modificar", (dialog, which) -> modificarEstadoIncidencia((int) id))
+                        .setNeutralButton("Modificar", (dialog, which) -> modificarEstadoIncidencia((int) id, tituloActual, areaActual, prioridadActual))
                         .setNegativeButton("Cancelar", null) // Cierra el diálogo emergente sin hacer cambios
                         .show(); // Muestra físicamente el diálogo emergente en la pantalla del usuario
             } else {
@@ -93,7 +98,7 @@ public class DashboardActivity extends AppCompatActivity {
                 new AlertDialog.Builder(DashboardActivity.this)
                         .setTitle("Opciones de Incidencia") // Título del diálogo flotante
                         .setMessage("¿Qué deseas hacer con esta incidencia?") // Mensaje explicativo del diálogo
-                        .setPositiveButton("Modificar", (dialog, which) -> modificarEstadoIncidencia((int) id))
+                        .setPositiveButton("Modificar", (dialog, which) -> modificarEstadoIncidencia((int) id, tituloActual, areaActual, prioridadActual))
                         .setNegativeButton("Cancelar", null) // Cierra el diálogo emergente sin hacer cambios
                         .show(); // Muestra físicamente el diálogo emergente en la pantalla del usuario
             }
@@ -138,7 +143,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     // Spinner de elección de estado de Incidencia
-    private void modificarEstadoIncidencia(int idIncidencia) {
+    private void modificarEstadoIncidencia(int idIncidencia, String titulo, String area, String prioridad) {
         String[] estados = {"Pendiente", "En proceso", "Resuelta"};
 
         new AlertDialog.Builder(DashboardActivity.this)
@@ -149,7 +154,7 @@ public class DashboardActivity extends AppCompatActivity {
                     String nuevoEstado = estados[posicion];
 
                     // Actualizamos el estado en SQLite (CRUD: UPDATE)
-                    boolean actualizado = dbHelper.actualizarIncidencia(idIncidencia, "Incidencia", "Área", "Media", nuevoEstado);
+                    boolean actualizado = dbHelper.actualizarIncidencia(idIncidencia, titulo, area, prioridad, nuevoEstado);
 
                     if (actualizado) {
                         Toast.makeText(DashboardActivity.this, "Estado cambiado a: " + nuevoEstado, Toast.LENGTH_SHORT).show();
