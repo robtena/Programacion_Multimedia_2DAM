@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'gasApp',
+  appId: 'com.postigo.DemoAppPostigo',
+  appName: 'AppDemoPostigo',
   webDir: 'www'
 };
 

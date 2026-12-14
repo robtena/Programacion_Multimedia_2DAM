@@ -5,12 +5,12 @@
 export const environment = {
   production: false,
   firebaseConfig: {
-    apiKey: "AIzaSyBdEW3Fp7QUTQ_imC5eSdNYbHSggOcGmro",
-    authDomain: "gassapp-18ead.firebaseapp.com",
-    projectId: "gassapp-18ead",
-    storageBucket: "gassapp-18ead.firebasestorage.app",
-    messagingSenderId: "431489298975",
-    appId: "1:431489298975:web:3996b72fc7ea17f0aadb2a"
+    apiKey: "AIzaSyBwhKKS6LyKWYv6Qpc6addQekEhhWDuEkk",
+    authDomain: "demoapppostigo.firebaseapp.com",
+    projectId: "demoapppostigo",
+    storageBucket: "demoapppostigo.firebasestorage.app",
+    messagingSenderId: "547162455489",
+    appId: "1:547162455489:web:57cf40e66498f937798340"
   }
 };
 
